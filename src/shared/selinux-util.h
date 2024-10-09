@@ -48,6 +48,7 @@ extern DLSYM_PROTOTYPE(selinux_status_close);
 extern DLSYM_PROTOTYPE(selinux_status_getenforce);
 extern DLSYM_PROTOTYPE(selinux_status_open);
 extern DLSYM_PROTOTYPE(selinux_status_policyload);
+extern DLSYM_PROTOTYPE(selinux_unshare);
 extern DLSYM_PROTOTYPE(setcon_raw);
 extern DLSYM_PROTOTYPE(setexeccon_raw);
 extern DLSYM_PROTOTYPE(setfilecon_raw);

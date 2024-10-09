@@ -165,6 +165,7 @@ static char *arg_machine = NULL;     /* The name used by the host to refer to th
 static char *arg_hostname = NULL;    /* The name the payload sees by default */
 static const char *arg_selinux_context = NULL;
 static const char *arg_selinux_apifs_context = NULL;
+static bool arg_selinux_namespace = false;
 static char *arg_slice = NULL;
 static bool arg_private_network = false;
 static bool arg_read_only = false;
@@ -1104,6 +1105,10 @@ static int parse_argv(int argc, char *argv[]) {
                 OPTION('L', "selinux-apifs-context", "SECLABEL",
                        "Set the SELinux security context to be used by API/tmpfs file systems in the container"):
                         arg_selinux_apifs_context = opts.arg;
+                        break;
+
+                OPTION_LONG("selinux-namespace", NULL, "Unshare SELinux namespace"):
+                        arg_selinux_namespace = true;
                         break;
 
                 OPTION_GROUP("Resources"): {}
@@ -3326,6 +3331,7 @@ static int inner_child(
                 NULL, /* NOTIFY_SOCKET */
                 NULL, /* CREDENTIALS_DIRECTORY */
                 NULL, /* LANG */
+                NULL, /* SELINUXNS */
                 NULL
         };
         const char *exec_target;
@@ -3505,6 +3511,18 @@ static int inner_child(
         if (r < 0)
                 return log_error_errno(r, "Failed to apply resource limit RLIMIT_%s: %m", rlimit_to_string(which_failed));
 
+#if HAVE_SELINUX
+        if (arg_selinux_namespace) {
+                (void) dlopen_libselinux(LOG_DEBUG);
+                if (sym_selinux_unshare) {
+                        if (sym_selinux_unshare() < 0)
+                                return log_error_errno(errno, "sym_selinux_unshare() failed: %m");
+                } else {
+                        return log_error_errno(errno, "selinux_unshare not defined!");
+                }
+        }
+#endif
+
 #if HAVE_SECCOMP
         if (arg_seccomp) {
 
@@ -3624,6 +3642,15 @@ static int inner_child(
                         return log_oom();
                 n_env++;
         }
+
+#if HAVE_SELINUX
+        if (arg_selinux_namespace) {
+                envp[n_env] = strdup("SELINUXNS=1");
+                if (!envp[n_env])
+                        return log_oom();
+                n_env++;
+        }
+#endif
 
         env_use = strv_env_merge(envp, os_release_pairs, arg_setenv);
         if (!env_use)

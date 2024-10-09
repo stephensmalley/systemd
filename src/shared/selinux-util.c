@@ -110,6 +110,7 @@ DLSYM_PROTOTYPE(selinux_status_close) = NULL;
 DLSYM_PROTOTYPE(selinux_status_getenforce) = NULL;
 DLSYM_PROTOTYPE(selinux_status_open) = NULL;
 DLSYM_PROTOTYPE(selinux_status_policyload) = NULL;
+DLSYM_PROTOTYPE(selinux_unshare) = NULL;
 DLSYM_PROTOTYPE(setcon_raw) = NULL;
 DLSYM_PROTOTYPE(setexeccon_raw) = NULL;
 DLSYM_PROTOTYPE(setfilecon_raw) = NULL;
@@ -158,6 +159,7 @@ int dlopen_libselinux(int log_level) {
                         DLSYM_ARG(selinux_status_getenforce),
                         DLSYM_ARG(selinux_status_open),
                         DLSYM_ARG(selinux_status_policyload),
+                        DLSYM_ARG(selinux_unshare),
                         DLSYM_ARG(setcon_raw),
                         DLSYM_ARG(setexeccon_raw),
                         DLSYM_ARG(setfilecon_raw),
